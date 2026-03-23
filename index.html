@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
+    <title>Agenda Foco TDAH</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&family=Comic+Neue:wght@400;700&family=Poppins:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Confetti / Celebration script -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body class="theme-minimalista font-inter bg-polen">
+
+    <!-- Celebration Overlays -->
+    <div id="animation-layer"></div>
+
+    <!-- Onboarding / Settings Modal -->
+    <div id="onboarding-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Configuração da sua Agenda</h2>
+                <span class="estimate">Leva 5 minutos!</span>
+                <button id="close-modal-btn" class="close-btn"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Step 1: Estética e Perfil -->
+                <div class="config-section">
+                    <h3>1. Estética e Perfil</h3>
+                    <div class="config-group" style="margin-bottom: 1rem;">
+                        <label>Como você quer ser chamado?</label>
+                        <input type="text" id="user-name-input" class="clean-input" placeholder="Seu nome, mestre..." style="max-width: 300px;">
+                    </div>
+                    <div class="config-group">
+                        <label>Cor de Fundo:</label>
+                        <div class="options-grid" id="bg-color-options">
+                            <button class="color-btn active" data-bg="bg-polen"
+                                style="background-color: #F5F2E7; border: 1px solid #ccc;"></button>
+                            <button class="color-btn" data-bg="bg-chumbo" style="background-color: #363636;"></button>
+                            <button class="color-btn" data-bg="bg-verde" style="background-color: #4A5D4E;"></button>
+                            <button class="color-btn" data-bg="bg-azul" style="background-color: #2B3A4A;"></button>
+                            <button class="color-btn" data-bg="bg-lilas" style="background-color: #7B6D8D;"></button>
+                            <button class="color-btn" data-bg="bg-magenta" style="background-color: #5A2E44;"></button>
+                        </div>
+                    </div>
+
+                    <div class="config-group">
+                        <label>Tema Visuais:</label>
+                        <select id="theme-select" class="clean-select">
+                            <option value="theme-minimalista">Minimalista (Sem distrações)</option>
+                            <option value="theme-elegante1">Elegante 1 (Dourado sutil)</option>
+                            <option value="theme-elegante2">Elegante 2 (Prata sutil)</option>
+                            <option value="theme-futurista">Futurista (Neon apagado)</option>
+                            <option value="theme-sombrio">Sombrio (Morcegos e noite)</option>
+                        </select>
+                    </div>
+
+                    <div class="config-group">
+                        <label>Fonte da Escrita:</label>
+                        <select id="font-select" class="clean-select">
+                            <option value="font-inter">Inter (Clara e direta)</option>
+                            <option value="font-lora">Lora (Estilo livro)</option>
+                            <option value="font-jetbrains">JetBrains (Máquina de escrever/código)</option>
+                            <option value="font-comic">Comic Neue (Mais amigável/TDAH)</option>
+                            <option value="font-poppins">Poppins (Moderna geométrica)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 2: Micro-recompensas -->
+                <div class="config-section">
+                    <h3>2. Micro-recompensas (Dopamina)</h3>
+                    <div class="config-group">
+                        <label>Celebração ao Concluir:</label>
+                        <select id="reward-type-select" class="clean-select">
+                            <option value="palmas">Palmas (Confete / Som de Palmas)</option>
+                            <option value="presente">Presente (Animação Presente / Som Mágico)</option>
+                            <option value="cookie">Cookie (Imagem Cookie / Som de Mordida)</option>
+                        </select>
+                    </div>
+                    <div class="config-group">
+                        <label>Modalidade:</label>
+                        <select id="reward-mode-select" class="clean-select">
+                            <option value="ambos">Visual e Sonoro</option>
+                            <option value="visual">Apenas Visual</option>
+                            <option value="sonoro">Apenas Sonoro</option>
+                        </select>
+                    </div>
+                    <div class="config-group">
+                        <label>Assistente de Busca (Pet):</label>
+                        <select id="assistant-pet-select" class="clean-select">
+                            <option value="🐮">🐮 Vaquinha</option>
+                            <option value="🐶">🐶 Cachorrinho</option>
+                            <option value="🐱">🐱 Gatinho</option>
+                            <option value="🐍">🐍 Cobrinha</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 3: Tarefas Fixas -->
+                <div class="config-section">
+                    <h3>3. Rotinas Contínuas (Hábitos e Remédios)</h3>
+                    <div class="fixed-task-input-group" style="display:flex; gap:0.5rem; margin-bottom: 0.5rem;">
+                        <input type="text" id="new-fixed-task-name" placeholder="Ex: Beber Água, Ritalina" class="clean-input" style="flex:1;">
+                        <input type="time" id="new-fixed-task-time" class="clean-input" style="width:100px;">
+                        <select id="new-fixed-task-urgency" class="clean-select" style="width:100px;" title="Cor / Importância">
+                            <option value="urgency-none">Cinza</option>
+                            <option value="urgency-yellow">Amarela</option>
+                            <option value="urgency-red">Vermelha</option>
+                            <option value="urgency-green">Verde</option>
+                        </select>
+                    </div>
+                    <button id="add-fixed-task-btn" class="btn-primary" style="width:100%; font-size: 0.85rem; padding: 0.4rem; border-radius: 6px; margin-bottom: 1rem;">Adicionar Rotina Diária</button>
+                    <ul id="settings-fixed-tasks-list" class="settings-list"></ul>
+                </div>
+
+                <!-- Step 4: Tarefas Variáveis -->
+                <div class="config-section">
+                    <h3>4. Tarefas Variáveis (Remédios prescritos, Projetos)</h3>
+                    <div class="fixed-task-form" style="background: rgba(0,0,0,0.03); border: 1px solid var(--border-color); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <div style="display:flex; gap:0.5rem; margin-bottom: 0.5rem;">
+                            <div style="flex: 2;">
+                                <label style="font-size:0.8rem; margin-bottom: 3px; display:block;">Nome da tarefa:</label>
+                                <input type="text" id="temp-name" placeholder="Ex: Antibiótico de 7 dias..." class="clean-input" style="width:100%; padding:0.3rem;">
+                            </div>
+                            <div style="flex: 1;">
+                                <label style="font-size:0.8rem; margin-bottom: 3px; display:block;">Horário:</label>
+                                <input type="time" id="temp-time" class="clean-input" style="width:100%; padding:0.3rem;">
+                            </div>
+                            <div style="flex: 1;">
+                                <label style="font-size:0.8rem; margin-bottom: 3px; display:block;">Cor:</label>
+                                <select id="temp-urgency" class="clean-select" style="width:100%; padding:0.3rem;">
+                                    <option value="urgency-yellow">Amarela</option>
+                                    <option value="urgency-red">Vermelha</option>
+                                    <option value="urgency-green">Verde</option>
+                                    <option value="urgency-none">Cinza</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:0.5rem; margin-bottom: 1rem;">
+                            <div style="flex: 1;">
+                                <label style="font-size:0.8rem; margin-bottom: 3px; display:block;">Data Início:</label>
+                                <input type="date" id="temp-start" class="clean-input" style="width:100%; padding:0.3rem;">
+                            </div>
+                            <div style="flex: 1;">
+                                <label style="font-size:0.8rem; margin-bottom: 3px; display:block;">Data Fim:</label>
+                                <input type="date" id="temp-end" class="clean-input" style="width:100%; padding:0.3rem;">
+                            </div>
+                        </div>
+                        <button id="add-temp-task-btn" class="btn-primary" style="width: 100%; font-size: 0.85rem; padding: 0.4rem; border-radius: 6px;">Adotar em Todos esses Dias</button>
+                    </div>
+                </div>
+
+                <!-- Step 5: Google Agenda -->
+                <div class="config-section">
+                    <h3>5. Conectar Google Agenda</h3>
+                    <div style="background: rgba(0,0,0,0.03); border: 1px solid var(--border-color); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p style="font-size: 0.8rem; margin-top:0; margin-bottom:0.8rem; color:var(--text-muted); line-height:1.4;">
+                            Visualize sua agenda oficial! Digite seu e-mail do Google (ou o link "Endereço público" se preferir). O botão aparecerá no menu principal.
+                        </p>
+                        <input type="text" id="gcal-email" placeholder="seuemail@gmail.com" class="clean-input" style="width:100%; padding:0.4rem;">
+                    </div>
+                </div>
+
+                <!-- Step 6: Sincronização em Nuvem -->
+                <div class="config-section">
+                    <h3>6. Sincronizar (PC e Celular)</h3>
+                    <div style="background: rgba(0,0,0,0.03); border: 1px solid var(--border-color); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p style="font-size: 0.8rem; margin-top:0; margin-bottom:0.8rem; color:var(--text-muted); line-height:1.4;">
+                            Cole aqui a URL do seu Google Apps Script para manter os dados sincronizados em todos os seus aparelhos.
+                        </p>
+                        <input type="text" id="sync-url-input" placeholder="https://script.google.com/macros/s/..." class="clean-input" style="width:100%; padding:0.4rem;">
+                        <button id="manual-sync-btn" class="btn-primary" style="width: 100%; margin-top: 0.8rem; font-size: 0.75rem; padding: 0.3rem;">Testar Sincronia Agora</button>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button id="save-settings-btn" class="btn-primary">Salvar e Começar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="agenda-wrapper">
+        <!-- The paper sheet encompasing everything -->
+        <div class="agenda-sheet" id="agenda-sheet">
+
+            <!-- Header Actions -->
+            <header class="app-header">
+                <h1>Meu Dia</h1>
+                <div class="header-right-actions">
+                    <div class="date-navigator"
+                        style="display:flex; align-items:center; gap:0.2rem; background: rgba(0,0,0,0.03); padding: 5px; border-radius: 8px;">
+                        <button id="prev-day-btn" class="btn-icon"
+                            style="padding:0.2rem; font-size:1rem; width:28px; height:28px; display:flex; align-items:center; justify-content:center;"
+                            title="Dia Anterior"><i data-lucide="chevron-left"
+                                style="width:16px; height:16px;"></i></button>
+                        <div style="position:relative; display:flex; align-items:center;">
+                            <span id="current-date-display" class="subtle-date"
+                                style="cursor:pointer; font-weight:600; text-align:center; width: 220px; display:inline-block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-color);"
+                                title="Escolher uma data"></span>
+                            <input type="date" id="date-picker-input"
+                                style="position:absolute; width:0; height:0; opacity:0; pointer-events:none;">
+                        </div>
+                        <button id="next-day-btn" class="btn-icon"
+                            style="padding:0.2rem; font-size:1rem; width:28px; height:28px; display:flex; align-items:center; justify-content:center;"
+                            title="Próximo Dia"><i data-lucide="chevron-right"
+                                style="width:16px; height:16px;"></i></button>
+                    </div>
+                    <button id="cloud-sync-status-btn" class="btn-icon" title="Nuvem Sincronizada" style="color: var(--text-muted); opacity: 0.5;"><i data-lucide="cloud-off"></i></button>
+                    <button id="open-gcal-btn" class="btn-icon hidden" title="Google Agenda" style="color: #4285F4;"><i data-lucide="calendar"></i></button>
+                    <button id="open-achievements-btn" class="btn-icon" title="Medalhas"><i
+                            data-lucide="award"></i></button>
+                    <button id="open-settings-btn" class="btn-icon" title="Configurações"><i
+                            data-lucide="settings"></i></button>
+                </div>
+            </header>
+
+            <div class="timeline-container">
+                <div class="time-col" id="time-labels">
+                    <!-- Hours will be generated heavily via JS (ex: 06:00 to 23:00) -->
+                </div>
+
+                <div class="grid-col" id="time-grid">
+                    <!-- The dropzone / click and drag zone -->
+                    <!-- Grid lines generated via JS -->
+
+                    <div id="drag-selection-box" class="hidden"></div>
+                    <!-- Blocks representing tasks will be positioned absolute here -->
+                </div>
+            </div>
+
+            <!-- Bottom Bank for Fixed Tasks -->
+            <div class="fixed-tasks-bank">
+                <h3 class="bank-title"><i data-lucide="inbox"></i> Banco de Rotinas (Arraste para a Agenda)</h3>
+                <div class="bank-items" id="draggable-bank-items">
+                    <!-- Items injected by JS -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Assistant FAB -->
+    <button id="assistant-fab" class="fab-btn assistant-fab" title="Assistente: Pesquisar Histórico">🐮</button>
+    <!-- Future Tasks FAB -->
+    <button id="future-task-fab" class="fab-btn" title="Agendar Tarefa Futura"><i data-lucide="plus"></i></button>
+
+    <!-- Future Task Modal -->
+    <div id="future-task-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tarefa Futura</h2>
+                <button id="close-future-modal-btn" class="close-btn"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="config-section">
+                    <div class="config-group">
+                        <label>Descrição O que deve ser feito?</label>
+                        <input type="text" id="future-task-desc" class="clean-input"
+                            placeholder="Ex: Pagar a conta de luz...">
+                    </div>
+
+                    <div class="options-grid" style="margin-bottom: 1rem; margin-top: 1rem;">
+                        <div class="config-group" style="flex:1;">
+                            <label>Data:</label>
+                            <input type="date" id="future-task-date" class="clean-input">
+                        </div>
+                        <div class="config-group" style="flex:1;">
+                            <label>Horário Estimado:</label>
+                            <input type="time" id="future-task-time" class="clean-input" value="10:00">
+                        </div>
+                    </div>
+
+                    <div class="config-group">
+                        <label>Nível de Urgência:</label>
+                        <div class="options-grid" id="future-urgency-selector">
+                            <button class="urgency-btn urgency-none hover-scale active" data-urgency="urgency-none"
+                                title="Sem Urg" style="width:24px;height:24px;border-radius:4px;"></button>
+                            <button class="urgency-btn urgency-green hover-scale" data-urgency="urgency-green"
+                                title="Baixa" style="width:24px;height:24px;border-radius:4px;"></button>
+                            <button class="urgency-btn urgency-yellow hover-scale" data-urgency="urgency-yellow"
+                                title="Média" style="width:24px;height:24px;border-radius:4px;"></button>
+                            <button class="urgency-btn urgency-red hover-scale" data-urgency="urgency-red" title="Alta"
+                                style="width:24px;height:24px;border-radius:4px;"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="save-future-task-btn" class="btn-primary">Agendar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assistant Search Modal -->
+    <div id="assistant-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><span id="assistant-modal-icon">🐮</span> Buscar Histórico</h2>
+                <button id="close-assistant-modal-btn" class="close-btn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="config-group">
+                    <label>Pergunte ao ajudante (ex: "dentista", "reunião"):</label>
+                    <input type="text" id="assistant-search-input" class="clean-input"
+                        placeholder="O que você está procurando?">
+                </div>
+                <ul id="assistant-results" class="settings-list" style="max-height: 250px; margin-top: 1rem;">
+                    <!-- Results dynamically injected -->
+                    <li style="color:var(--text-muted); font-size:0.85rem; border:none; text-align:center;">Digite algo
+                        para pesquisar nas suas tarefas passadas.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div id="achievements-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>🏆 Minhas Conquistas</h2>
+                <button id="close-achievements-modal-btn" class="close-btn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body text-center">
+                <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1rem; text-align:center;">Dias
+                    registrados usando a agenda: <strong id="total-days-display"
+                        style="font-size:1rem; color:var(--text-color);">0</strong> dias.</p>
+                <div id="achievements-list" style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.5rem;">
+                    <!-- Medals injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Modal -->
+    <div id="welcome-modal" class="modal hidden">
+        <div class="modal-content text-center" style="max-width: 450px;">
+            <div class="modal-header" style="justify-content: center; border-bottom: none;">
+                <h2 id="welcome-title" style="font-size: 1.8rem; margin-top: 1rem; color: var(--text-color);">Bom dia!</h2>
+            </div>
+            <div class="modal-body" style="padding-top: 0;">
+                <p id="welcome-phrase" style="font-style: italic; color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;"></p>
+                
+                <div id="welcome-yesterday-box" style="background: rgba(0,0,0,0.03); border: 1px solid var(--border-color); padding: 1.2rem; border-radius: 8px; margin-bottom: 2rem; display: none;">
+                    <p id="welcome-yesterday-msg" style="font-weight: 500; font-size: 0.95rem; margin:0; line-height: 1.4; color: var(--text-color);"></p>
+                </div>
+                
+                <button id="close-welcome-btn" class="btn-primary" style="width: 100%; border-radius: 24px; padding: 0.8rem;">Vamos Fazer Acontecer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Calendar Modal -->
+    <div id="gcal-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 900px; height: 80vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h2>Google Agenda</h2>
+                <button id="close-gcal-btn" class="close-btn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" style="flex: 1; padding: 0;">
+                <iframe id="gcal-iframe" style="border: 0; width: 100%; height: 100%; border-radius: 0 0 12px 12px;" frameborder="0" scrolling="no"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio now handled entirely via Web Audio API Synthesizer in script.js for full offline support -->
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.log('SW Error', err));
+            });
+        }
+    </script>
+    <script src="script.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
